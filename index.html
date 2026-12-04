@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zakat Calculator — 2.5% of Your Zakatable Wealth</title>
+<meta name="description" content="Free Zakat calculator with live gold and silver rates. Enter your cash, gold, silver, investments and business assets, deduct debts, and find your Zakat due at 2.5% above the Nisab.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b7a5b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#0b7a5b; --green-dark:#095c45; --green-soft:#e9f6f1; --green-line:#bfe3d6;
+  --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --bg:#ffffff; --soft:#f9fafb;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 64px}
+header{text-align:center;padding:14px 0 6px}
+.mark{width:52px;height:52px;margin:0 auto 10px;display:block}
+h1{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:14px;margin-top:4px}
+.verse{background:var(--green-soft);border:1px solid var(--green-line);border-radius:14px;padding:18px;margin:18px 0 16px;text-align:center}
+.verse .ar{font-family:'Amiri','Scheherazade New','Traditional Arabic',serif;font-size:22px;line-height:1.9;direction:rtl;color:#0d3b2e}
+.verse .en{font-size:13.5px;color:#33584d;margin-top:10px;line-height:1.6}
+.verse .cite{font-size:11.5px;color:var(--muted);margin-top:8px;letter-spacing:.04em;text-transform:uppercase}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px;background:#fff}
+.card h2{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+label{display:block;font-size:14px;font-weight:500;margin-bottom:5px}
+.hint{font-size:12px;color:var(--muted);font-weight:400}
+.input-wrap{position:relative}
+.input-wrap .cur{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px;pointer-events:none}
+.input-wrap input{width:100%;padding:10px 12px 10px 30px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;color:var(--ink);background:#fff;outline:none}
+.input-wrap input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(11,122,91,.15)}
+.input-wrap.no-cur input{padding-left:12px}
+.input-wrap .unit{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;pointer-events:none}
+.val-line{font-size:12.5px;color:var(--green);font-weight:600;margin-top:4px;min-height:16px}
+.price-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.price-box{border:1px solid var(--line);border-radius:12px;padding:12px}
+.price-box .plabel{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.price-box input{width:100%;border:none;outline:none;font-size:19px;font-weight:700;font-family:inherit;color:var(--ink);margin-top:2px;padding:0;background:transparent}
+.price-box .psub{font-size:11.5px;color:var(--muted);margin-top:2px}
+.price-note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
+.price-note b{color:var(--ink)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;padding:10px 8px;border:none;background:#fff;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--green);color:#fff}
+.seg button small{display:block;font-weight:400;font-size:11.5px;opacity:.85;margin-top:1px}
+select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink);outline:none}
+select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(11,122,91,.15)}
+.summary{background:var(--green-soft);border:1px solid var(--green-line);border-radius:14px;padding:20px;margin-bottom:14px}
+.summary h2{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#33584d;margin-bottom:12px}
+.srow{display:flex;justify-content:space-between;font-size:14.5px;padding:7px 0;border-bottom:1px dashed var(--green-line)}
+.srow:last-of-type{border-bottom:none}
+.srow span:first-child{color:#33584d}
+.srow span:last-child{font-weight:600}
+.zakat-due{text-align:center;padding:16px 0 4px}
+.zakat-due .zl{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#33584d}
+.zakat-due .zv{font-size:42px;font-weight:800;color:var(--green);letter-spacing:-.02em;line-height:1.15}
+.zakat-due .zs{font-size:13.5px;color:#33584d;margin-top:4px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.btn{flex:1;min-width:120px;padding:13px 16px;border-radius:12px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.btn:active{transform:scale(.98)}
+.btn-green{background:var(--green);border-color:var(--green);color:#fff}
+.btn-green:hover{background:var(--green-dark)}
+.btn-ghost:hover{border-color:var(--green);color:var(--green)}
+.donate-note{font-size:12.5px;color:var(--muted);text-align:center;margin-top:-6px;margin-bottom:14px;line-height:1.5}
+.donate-note a{color:var(--green);font-weight:600;text-decoration:none}
+.donate-note a:hover{text-decoration:underline}
+details{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+details summary{font-size:14px;font-weight:600;cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:'+';float:right;color:var(--green);font-weight:700}
+details[open ] summary::after{content:'−'}
+details p{font-size:13.5px;color:var(--muted);margin-top:10px;line-height:1.6}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
+th,td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+td:last-child,th:last-child{text-align:right}
+.liv-due{font-size:13.5px;font-weight:600;color:var(--green);margin-top:6px;min-height:18px}
+footer{font-size:12.5px;color:var(--muted);line-height:1.7;text-align:center;padding:8px 4px}
+footer a{color:var(--green);text-decoration:none;font-weight:600}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#111827;color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#printSummary{display:none}
+@media print{
+  body{background:#fff}
+  .wrap>*{display:none!important}
+  #printSummary{display:block!important;max-width:640px;margin:0 auto;padding:10px;font-family:'Inter',system-ui,sans-serif;color:#111}
+  #printSummary h1{font-size:22px;text-align:center}
+  #printSummary .pdate{text-align:center;color:#666;font-size:12px;margin:4px 0 16px}
+  #printSummary table{width:100%;border-collapse:collapse;font-size:13px}
+  #printSummary td,#printSummary th{padding:6px 4px;border-bottom:1px solid #ddd;text-align:left}
+  #printSummary td:last-child,#printSummary th:last-child{text-align:right}
+  #printSummary .ptotal{font-weight:700;font-size:16px}
+  #printSummary .pverse{margin-top:18px;font-size:12px;color:#555;text-align:center;font-style:italic}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<svg class="mark" viewBox="0 0 52 52" fill="none" aria-hidden="true"><circle cx="26" cy="26" r="25" fill="#0b7a5b"/><path d="M33 12a14 14 0 1 0 0 28 11.5 11.5 0 1 1 0-28z" fill="#fff"/><circle cx="35.5" cy="18.5" r="2.2" fill="#fff"/></svg>
+<h1>Zakat Calculator</h1>
+<p class="sub">2.5% of your zakatable wealth, above the Nisab. Simple, free, private — nothing you enter leaves your device.</p>
+</header>
+
+<div class="verse">
+<p class="ar">إِنَّمَا الصَّدَقَاتُ لِلْفُقَرَاءِ وَالْمَسَاكِينِ وَالْعَامِلِينَ عَلَيْهَا وَالْمُؤَلَّفَةِ قُلُوبُهُمْ وَفِي الرِّقَابِ وَالْغَارِمِينَ وَفِي سَبِيلِ اللَّهِ وَابْنِ السَّبِيلِ ۖ فَرِيضَةً مِّنَ اللَّهِ ۗ وَاللَّهُ عَلِيمٌ حَكِيمٌ</p>
+<p class="en">"Zakah expenditures are only for the poor and for the needy and for those employed to collect [zakah] and for bringing hearts together [for Islam] and for freeing captives [or slaves] and for those in debt and for the cause of Allah and for the [stranded] traveler — an obligation [imposed] by Allah. And Allah is Knowing and Wise."</p>
+<p class="cite">Quran 9:60 · Surah At-Tawbah · Sahih International</p>
+</div>
+
+<section class="card">
+<h2>Live metal rates</h2>
+<div class="price-grid">
+<div class="price-box">
+<div class="plabel">Gold · per gram</div>
+<div class="input-wrap no-cur"><input id="goldPrice" type="number" min="0" step="any" value="11040" inputmode="decimal"></div>
+<div class="psub" id="goldPriceSub">₹ per gram · 24K</div>
+</div>
+<div class="price-box">
+<div class="plabel">Silver · per gram</div>
+<div class="input-wrap no-cur"><input id="silverPrice" type="number" min="0" step="any" value="133.45" inputmode="decimal"></div>
+<div class="psub" id="silverPriceSub">₹ per gram</div>
+</div>
+</div>
+<p class="price-note" id="priceNote"><b>Fetching live rates…</b></p>
+<p class="price-note">Rates are live international spot prices converted to rupees. Indian retail rates are usually higher — tap a price above to edit it to your local jeweller's rate.</p>
+</section>
+
+<section class="card">
+<h2>Nisab standard</h2>
+<div class="seg" id="nisabSeg">
+<button type="button" data-std="silver" class="on">Silver standard<small>612.36 g of silver · lower threshold, more commonly used</small></button>
+<button type="button" data-std="gold">Gold standard<small>87.48 g of gold</small></button>
+</div>
+<div class="field" style="margin-top:12px;margin-bottom:0">
+<label for="currency">Display currency</label>
+<select id="currency">
+<option value="INR" selected>Indian Rupee (₹ INR)</option>
+<option value="USD">US Dollar ($ USD)</option>
+<option value="AED">UAE Dirham (د.إ AED)</option>
+<option value="GBP">British Pound (£ GBP)</option>
+<option value="EUR">Euro (€ EUR)</option>
+<option value="SAR">Saudi Riyal (﷼ SAR)</option>
+</select>
+</div>
+</section>
+
+<section class="card">
+<h2>Cash &amp; bank</h2>
+<div class="field"><label for="cashHand">Cash on hand</label><div class="input-wrap"><span class="cur" data-cur>₹</span><input id="cashHand" type="number" min="0" step="any" placeholder="0" inputmode="decimal"></div></div>
+<div class="field"><label for="bankBal">Bank balances <span class="hint">(savings &amp; current accounts)</span></label><div class="input-wrap"><span class="cur" data-cur>₹</span><input id="bankBal" type="number" min="0" step="any" placeholder="0" inputmode="decimal"></div></div>
+<div class="field"><label for="fd">Fixed deposits <span class="hint">(FD / RD)</span></label><div class="input-wrap"><span class="cur" data-cur>₹</span><input id="fd" type="number" min="0" step="any" placeholder="0" inputmode="decimal"></div></div>
+</section>
+
+<section class="card">
+<h2>Gold &amp; silver</h2>
+<div class="field"><label for="goldGrams">Gold <span class="hint">(grams)</span></label><div class="input-wrap no-cur"><input id="goldGrams" type="number" min="0" step="any" placeholder="0" inputmode="decimal"><span class="unit">g</span></div><div class="val-line" id="goldVal"></div></div>
+<div class="field"><label for="silverGrams">Silver <span class="hint">(grams)</span></label><div class="input-wrap no-cur"><input id="silverGrams" type="number" min="0" step="any" placeholder="0" inputmode="decimal"><span class="unit">g</span></div><div class="val-line" id="silverVal"></div></div>
+</section>
+
+<section class="card">
+<h2>Investments</h2>
+<div class="field"><label for="stocks">Stocks &amp; shares / Demat <span class="hint">(market value)</span></label><div class="input-wrap"><span class="cur" data-cur>₹</span><input id="stocks" type="number" min="0" step="any" placeholder="0" inputmode="decimal"></div></div>
+<div class="field"><label for="mf">Mutual funds / SIP / ETFs</label><div class="input-wrap"><span class="cur" data-cur>₹</span><input id="mf" type="number" min="0" step="any" placeholder="0" inputmode="decimal"></div></div>
+<div class="field"><label for="ppf">PPF / EPF / NPS <span class="hint">(accessible balance)</span></label><div class="input-wrap"><span class="cur" data-cur>₹</span><input id="ppf" type="number" min="0" step="any" placeholder="0" inputmode="decimal"></div></div>
+<div class="field"><label for="nsc">NSC / KVP / other investments</label><div class="input-wrap"><span class="cur" data-cur>₹</span><input id="nsc" type="number" min="0" step="any" placeholder="0" inputmode="decimal"></div></div>
+</section>
+
+<section class="card">
+<h2>Business &amp; other assets</h2>
+<div class="field"><label for="inventory">Merchandise / inventory</label><div class="input-wrap"><span class="cur" data-cur>₹</span><input id="inventory" type="number" min="0" step="any" placeholder="0" inputmode="decimal"></div></div>
+<div class="field"><label for="receivables">Receivables <span class="hint">(expected to be paid)</span></label><div class="input-wrap"><span class="cur" data-cur>₹</span><input id="receivables" type="number" min="0" step="any" placeholder="0" inputmode="decimal"></div></div>
+<div class="field"><label for="bizCash">Business cash / bank</label><div class="input-wrap"><span class="cur" data-cur>₹</span><input id="bizCash" type="number" min="0" step="any" placeholder="0" inputmode="decimal"></div></div>
+<div class="field"><label for="rentalProp">Investment / rental property <span class="hint">(market value)</span></label><div class="input-wrap"><span class="cur" data-cur>₹</span><input id="rentalProp" type="number" min="0" step="any" placeholder="0" inputmode="decimal"></div></div>
+<div class="field"><label for="lentMoney">Money lent to others <span class="hint">(expected return)</span></label><div class="input-wrap"><span class="cur" data-cur>₹</span><input id="lentMoney" type="number" min="0" step="any" placeholder="0" inputmode="decimal"></div></div>
+<div class="field"><label for="otherAssets">Other zakatable assets</label><div class="input-wrap"><span class="cur" data-cur>₹</span><input id="otherAssets" type="number" min="0" step="any" placeholder="0" inputmode="decimal"></div></div>
+</section>
+
+<section class="card">
+<h2>Livestock</h2>
+<p class="hint" style="margin-bottom:12px">Zakat applies to <b>free-grazing (saa'imah)</b> animals kept for breeding or milk — not for trade or work. Zakat is due in kind (animals), though scholars permit the cash equivalent. Nisab: cows 30+, goats 40+, camels 5+.</p>
+<div class="field"><label for="cowCount">Cows / buffaloes</label><div class="input-wrap no-cur"><input id="cowCount" type="number" min="0" step="1" placeholder="0" inputmode="numeric"><span class="unit">nos</span></div></div>
+<div class="field"><label for="cowPrice">Avg. market price per cow</label><div class="input-wrap"><span class="cur" data-cur>₹</span><input id="cowPrice" type="number" min="0" step="any" placeholder="0" inputmode="decimal"></div><div class="liv-due" id="cowDue">Zakat due: Below Nisab (need 30+)</div></div>
+<div class="field"><label for="goatCount">Goats / sheep</label><div class="input-wrap no-cur"><input id="goatCount" type="number" min="0" step="1" placeholder="0" inputmode="numeric"><span class="unit">nos</span></div></div>
+<div class="field"><label for="goatPrice">Avg. market price per goat</label><div class="input-wrap"><span class="cur" data-cur>₹</span><input id="goatPrice" type="number" min="0" step="any" placeholder="0" inputmode="decimal"></div><div class="liv-due" id="goatDue">Zakat due: Below Nisab (need 40+)</div></div>
+<div class="field"><label for="camelCount">Camels</label><div class="input-wrap no-cur"><input id="camelCount" type="number" min="0" step="1" placeholder="0" inputmode="numeric"><span class="unit">nos</span></div></div>
+<div class="field"><label for="camelPrice">Avg. market price per camel</label><div class="input-wrap"><span class="cur" data-cur>₹</span><input id="camelPrice" type="number" min="0" step="any" placeholder="0" inputmode="decimal"></div><div class="liv-due" id="camelDue">Zakat due: Below Nisab (need 5+)</div></div>
+</section>
+
+<details>
+<summary>View Zakat rates reference table</summary>
+<p><b>Cows / buffaloes</b></p>
+<table>
+<tr><th>Count</th><th>Zakat due</th></tr>
+<tr><td>30–39</td><td>1 one-year-old calf (tabi')</td></tr>
+<tr><td>40–59</td><td>1 two-year-old cow (musinnah)</td></tr>
+<tr><td>60–69</td><td>2 tabi'</td></tr>
+<tr><td>70–79</td><td>1 musinnah + 1 tabi'</td></tr>
+<tr><td>80–89</td><td>2 musinnah</td></tr>
+<tr><td>90–99</td><td>3 tabi'</td></tr>
+<tr><td>100–109</td><td>1 musinnah + 2 tabi'</td></tr>
+<tr><td>110–119</td><td>2 musinnah + 1 tabi'</td></tr>
+<tr><td>120+</td><td>1 tabi' per 30, or 1 musinnah per 40</td></tr>
+</table>
+<p><b>Goats / sheep</b></p>
+<table>
+<tr><th>Count</th><th>Zakat due</th></tr>
+<tr><td>40–120</td><td>1 goat</td></tr>
+<tr><td>121–200</td><td>2 goats</td></tr>
+<tr><td>201–399</td><td>3 goats</td></tr>
+<tr><td>400–499</td><td>4 goats</td></tr>
+<tr><td>500–599</td><td>5 goats</td></tr>
+<tr><td>600+</td><td>+1 goat per additional 100</td></tr>
+</table>
+<p><b>Camels</b></p>
+<table>
+<tr><th>Count</th><th>Zakat due</th></tr>
+<tr><td>5–9</td><td>1 goat/sheep</td></tr>
+<tr><td>10–14</td><td>2 goats/sheep</td></tr>
+<tr><td>15–19</td><td>3 goats/sheep</td></tr>
+<tr><td>20–24</td><td>4 goats/sheep</td></tr>
+<tr><td>25–35</td><td>1 bint makhad (1-yr she-camel)</td></tr>
+<tr><td>36–45</td><td>1 bint labun (2-yr she-camel)</td></tr>
+<tr><td>46–60</td><td>1 hiqqah (3-yr she-camel)</td></tr>
+<tr><td>61–75</td><td>1 jadha'ah (4-yr she-camel)</td></tr>
+<tr><td>76–90</td><td>2 bint labun</td></tr>
+<tr><td>91–120</td><td>2 hiqqah</td></tr>
+<tr><td>121+</td><td>Additional schedule applies</td></tr>
+</table>
+</details>
+
+<section class="card">
+<h2>Liabilities — deduct these</h2>
+<div class="field"><label for="debts">Immediate debts <span class="hint">(due within the year)</span></label><div class="input-wrap"><span class="cur" data-cur>₹</span><input id="debts" type="number" min="0" step="any" placeholder="0" inputmode="decimal"></div></div>
+<div class="field"><label for="livingExp">Essential living expenses <span class="hint">(due now)</span></label><div class="input-wrap"><span class="cur" data-cur>₹</span><input id="livingExp" type="number" min="0" step="any" placeholder="0" inputmode="decimal"></div></div>
+</section>
+
+<section class="summary" id="summaryCard">
+<h2>Your Zakat</h2>
+<div class="srow"><span>Total assets</span><span id="sumAssets">₹0.00</span></div>
+<div class="srow"><span>Total liabilities</span><span id="sumLiab">− ₹0.00</span></div>
+<div class="srow"><span>Net zakatable wealth</span><span id="sumNet">₹0.00</span></div>
+<div class="srow"><span>Nisab threshold <span class="hint" id="nisabStdLabel">· silver standard</span></span><span id="sumNisab">₹0.00</span></div>
+<div class="zakat-due">
+<div class="zl">Total Zakat due</div>
+<div class="zv" id="zakatDue">₹0.00</div>
+<div class="zs" id="zakatStatus">Enter your assets above to calculate Zakat</div>
+</div>
+</section>
+
+<div class="actions">
+<button class="btn btn-green" id="donateBtn" type="button">Donate Zakat</button>
+<button class="btn btn-ghost" id="shareBtn" type="button">Share</button>
+<button class="btn btn-ghost" id="printBtn" type="button">Print</button>
+<button class="btn btn-ghost" id="resetBtn" type="button">Reset</button>
+</div>
+<p class="donate-note">Donate securely in rupees via <a href="https://indiazakat.com/" target="_blank" rel="noopener">IndiaZakat.com</a> — India's Zakat platform by the Association of Muslim Professionals (0% commission, 80G receipt). Also: <a href="https://www.zakatindia.org/" target="_blank" rel="noopener">Zakat Foundation of India</a>, New Delhi trust since 1997.</p>
+
+<footer>
+<p>If your net wealth exceeds the Nisab, Zakat of 2.5% is due on your <b>entire</b> net wealth — not just the amount above Nisab. Zakat is due once a lunar year has passed over wealth above Nisab.</p>
+<p style="margin-top:8px">This calculator is a guide only. For specific rulings — gold purity, business stock, debts and loans — please consult a qualified scholar. Rates are indicative market rates.</p>
+<p style="margin-top:8px">Made with care · <a href="https://indiazakat.com/" target="_blank" rel="noopener">Donate your Zakat in India</a></p>
+</footer>
+
+</div>
+
+<div id="printSummary">
+<h1>Zakat Calculation</h1>
+<p class="pdate" id="printDate"></p>
+<table id="printTable"></table>
+<p class="pverse">"Zakah expenditures are only for the poor and for the needy…" — Quran 9:60</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var MONEY_IDS=['cashHand','bankBal','fd','stocks','mf','ppf','nsc','inventory','receivables','bizCash','rentalProp','lentMoney','otherAssets','cowPrice','goatPrice','camelPrice','debts','livingExp','goldPrice','silverPrice'];
+var GRAM_IDS=['goldGrams','silverGrams'];
+var COUNT_IDS=['cowCount','goatCount','camelCount'];
+var ALL_INPUTS=MONEY_IDS.concat(GRAM_IDS,COUNT_IDS);
+var CURR={
+  INR:{symbol:'\u20B9',locale:'en-IN'},
+  USD:{symbol:'$',locale:'en-US'},
+  AED:{symbol:'\u062F.\u0625',locale:'en-AE'},
+  GBP:{symbol:'\u00A3',locale:'en-GB'},
+  EUR:{symbol:'\u20AC',locale:'de-DE'},
+  SAR:{symbol:'\uFDFC',locale:'ar-SA'}
+};
+var FALLBACK={goldUSDoz:3688.48,silverUSDoz:44.589,usdInr:93.09};
+var TROY_OZ=31.1034768;
+var state={currency:'INR',std:'silver',goldUSDoz:FALLBACK.goldUSDoz,silverUSDoz:FALLBACK.silverUSDoz,rates:{INR:FALLBACK.usdInr},live:false,ratesOk:false,goldEdited:false,silverEdited:false,net:0,zakat:0,assets:0,liab:0,nisab:0};
+
+function num(id){var v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0;}
+function fmt(n){try{return new Intl.NumberFormat(CURR[state.currency].locale,{style:'currency',currency:state.currency,minimumFractionDigits:2,maximumFractionDigits:2}).format(n);}catch(e){return CURR[state.currency].symbol+Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}}
+function fmtNum(n){return Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});}
+function fmtInput(n){var r=Math.round(Number(n)*100)/100;return String(r);}
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2600);}
+
+function perGram(usdOz){var r=state.rates[state.currency];if(!r)return 0;return usdOz/TROY_OZ*r;}
+function refreshPriceInputs(){
+  if(!state.goldEdited){$('goldPrice').value=fmtInput(perGram(state.goldUSDoz));}
+  if(!state.silverEdited){$('silverPrice').value=fmtInput(perGram(state.silverUSDoz));}
+  $('goldPriceSub').textContent=CURR[state.currency].symbol+' per gram · 24K';
+  $('silverPriceSub').textContent=CURR[state.currency].symbol+' per gram';
+  document.querySelectorAll('[data-cur]').forEach(function(el){el.textContent=CURR[state.currency].symbol;});
+}
+function updatePriceNote(){
+  var n=$('priceNote');
+  if(state.live){
+    var g=state.goldUSDoz.toLocaleString('en-US',{maximumFractionDigits:0});
+    var s=state.silverUSDoz.toLocaleString('en-US',{maximumFractionDigits:2});
+    var fx=state.rates.INR?(' · $1 = '+CURR.INR.symbol+state.rates.INR.toFixed(2)):'';
+    n.innerHTML='<b>Live rates</b> · gold $'+g+'/oz · silver $'+s+'/oz'+fx+' · free API: gold-api.com';
+  }else{
+    n.innerHTML='<b>Live rates unavailable</b> — showing 4 Dec 2026 spot rates. Edit the prices above to match your local rate.';
+  }
+}
+
+function cowDue(n){
+  if(n<30)return{text:'Below Nisab (need 30+)',animals:0};
+  if(n<40)return{text:"1 tabi' (1-year-old calf)",animals:1};
+  if(n<60)return{text:"1 musinnah (2-year-old cow)",animals:1};
+  if(n<70)return{text:"2 tabi'",animals:2};
+  if(n<80)return{text:"1 musinnah + 1 tabi'",animals:2};
+  if(n<90)return{text:"2 musinnah",animals:2};
+  if(n<100)return{text:"3 tabi'",animals:3};
+  if(n<110)return{text:"1 musinnah + 2 tabi'",animals:3};
+  if(n<120)return{text:"2 musinnah + 1 tabi'",animals:3};
+  var t=Math.floor(n/30);return{text:t+" tabi' (1 per 30)",animals:t};
+}
+function goatDue(n){
+  if(n<40)return{text:'Below Nisab (need 40+)',animals:0};
+  if(n<=120)return{text:'1 goat',animals:1};
+  if(n<=200)return{text:'2 goats',animals:2};
+  if(n<=399)return{text:'3 goats',animals:3};
+  if(n<=499)return{text:'4 goats',animals:4};
+  if(n<=599)return{text:'5 goats',animals:5};
+  var a=5+Math.floor((n-500)/100);return{text:a+' goats',animals:a};
+}
+function camelDue(n){
+  if(n<5)return{text:'Below Nisab (need 5+)',animals:0,inGoats:true};
+  if(n<10)return{text:'1 goat/sheep',animals:1,inGoats:true};
+  if(n<15)return{text:'2 goats/sheep',animals:2,inGoats:true};
+  if(n<20)return{text:'3 goats/sheep',animals:3,inGoats:true};
+  if(n<25)return{text:'4 goats/sheep',animals:4,inGoats:true};
+  if(n<36)return{text:'1 bint makhad (1-yr she-camel)',animals:1,inGoats:false};
+  if(n<46)return{text:'1 bint labun (2-yr she-camel)',animals:1,inGoats:false};
+  if(n<61)return{text:'1 hiqqah (3-yr she-camel)',animals:1,inGoats:false};
+  if(n<76)return{text:"1 jadha'ah (4-yr she-camel)",animals:1,inGoats:false};
+  if(n<91)return{text:'2 bint labun',animals:2,inGoats:false};
+  if(n<121)return{text:'2 hiqqah',animals:2,inGoats:false};
+  return{text:'Additional schedule applies',animals:0,inGoats:false};
+}
+
+function calc(){
+  var gp=num('goldPrice'),sp=num('silverPrice');
+  var gv=num('goldGrams')*gp, sv=num('silverGrams')*sp;
+  $('goldVal').textContent=num('goldGrams')>0?('Value: '+fmt(gv)):'';
+  $('silverVal').textContent=num('silverGrams')>0?('Value: '+fmt(sv)):'';
+  var assets=num('cashHand')+num('bankBal')+num('fd')+gv+sv+num('stocks')+num('mf')+num('ppf')+num('nsc')+num('inventory')+num('receivables')+num('bizCash')+num('rentalProp')+num('lentMoney')+num('otherAssets');
+  var liab=num('debts')+num('livingExp');
+  var net=Math.max(0,assets-liab);
+  var nisab=state.std==='silver'?612.36*sp:87.48*gp;
+  var zakat=(net>0&&net>=nisab)?net*0.025:0;
+  state.assets=assets;state.liab=liab;state.net=net;state.nisab=nisab;state.zakat=zakat;
+  $('sumAssets').textContent=fmt(assets);
+  $('sumLiab').textContent='\u2212 '+fmt(liab);
+  $('sumNet').textContent=fmt(net);
+  $('sumNisab').textContent=fmt(nisab);
+  $('nisabStdLabel').textContent=state.std==='silver'?'· silver standard':'· gold standard';
+  $('zakatDue').textContent=fmt(zakat);
+  $('zakatStatus').textContent=net<=0?'Enter your assets above to calculate Zakat':(net<nisab?'Below Nisab — no Zakat is due':'Zakat is due on your entire net wealth');
+  var cd=cowDue(Math.floor(num('cowCount')));
+  $('cowDue').textContent='Zakat due: '+cd.text+(cd.animals>0&&num('cowPrice')>0?' · \u2248 '+fmt(cd.animals*num('cowPrice')):'');
+  var gd=goatDue(Math.floor(num('goatCount')));
+  $('goatDue').textContent='Zakat due: '+gd.text+(gd.animals>0&&num('goatPrice')>0?' · \u2248 '+fmt(gd.animals*num('goatPrice')):'');
+  var md=camelDue(Math.floor(num('camelCount')));
+  var mExtra='';
+  if(md.animals>0){
+    if(md.inGoats&&num('goatPrice')>0)mExtra=' · \u2248 '+fmt(md.animals*num('goatPrice'));
+    if(!md.inGoats&&num('camelPrice')>0)mExtra=' · \u2248 '+fmt(md.animals*num('camelPrice'));
+  }
+  $('camelDue').textContent='Zakat due: '+md.text+mExtra;
+}
+
+ALL_INPUTS.forEach(function(id){$(id).addEventListener('input',calc);});
+$('goldPrice').addEventListener('input',function(){state.goldEdited=true;calc();});
+$('silverPrice').addEventListener('input',function(){state.silverEdited=true;calc();});
+
+$('nisabSeg').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  state.std=b.getAttribute('data-std');
+  document.querySelectorAll('#nisabSeg button').forEach(function(x){x.classList.toggle('on',x===b);});
+  calc();
+});
+
+$('currency').addEventListener('change',function(){
+  var nc=this.value,oc=state.currency;
+  if(nc===oc)return;
+  var orate=state.rates[oc],nrate=state.rates[nc];
+  if(orate&&nrate&&orate!==nrate){
+    var ratio=nrate/orate;
+    MONEY_IDS.forEach(function(id){var el=$(id);var v=parseFloat(el.value);if(isFinite(v)&&v>0)el.value=fmtInput(v*ratio);});
+  }
+  state.currency=nc;refreshPriceInputs();calc();
+});
+
+function buildPrintTable(){
+  var rows=[
+    ['Cash on hand',num('cashHand')],['Bank balances',num('bankBal')],['Fixed deposits',num('fd')],
+    ['Gold ('+fmtNum(num('goldGrams'))+' g)',num('goldGrams')*num('goldPrice')],
+    ['Silver ('+fmtNum(num('silverGrams'))+' g)',num('silverGrams')*num('silverPrice')],
+    ['Stocks & shares',num('stocks')],['Mutual funds / SIP / ETFs',num('mf')],['PPF / EPF / NPS',num('ppf')],['NSC / KVP / other investments',num('nsc')],
+    ['Merchandise / inventory',num('inventory')],['Receivables',num('receivables')],['Business cash / bank',num('bizCash')],
+    ['Investment / rental property',num('rentalProp')],['Money lent to others',num('lentMoney')],['Other zakatable assets',num('otherAssets')]
+  ];
+  var h='<tr><th>Item</th><th>Amount</th></tr>';
+  rows.forEach(function(r){if(r[1]>0)h+='<tr><td>'+r[0]+'</td><td>'+fmt(r[1])+'</td></tr>';});
+  h+='<tr><td><b>Total assets</b></td><td><b>'+fmt(state.assets)+'</b></td></tr>';
+  h+='<tr><td>Immediate debts</td><td>\u2212 '+fmt(num('debts'))+'</td></tr>';
+  h+='<tr><td>Essential living expenses</td><td>\u2212 '+fmt(num('livingExp'))+'</td></tr>';
+  h+='<tr><td><b>Net zakatable wealth</b></td><td><b>'+fmt(state.net)+'</b></td></tr>';
+  h+='<tr><td>Nisab threshold ('+(state.std==='silver'?'silver 612.36 g':'gold 87.48 g')+')</td><td>'+fmt(state.nisab)+'</td></tr>';
+  h+='<tr class="ptotal"><td>Total Zakat due (2.5%)</td><td>'+fmt(state.zakat)+'</td></tr>';
+  $('printTable').innerHTML=h;
+  $('printDate').textContent='Calculated on '+new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})+' · Gold '+fmt(num('goldPrice'))+'/g · Silver '+fmt(num('silverPrice'))+'/g';
+}
+
+$('shareBtn').addEventListener('click',async function(){
+  var text=state.zakat>0?('My Zakat due is '+fmt(state.zakat)+' (2.5% of '+fmt(state.net)+' net wealth). Calculate yours:'):('Calculate your Zakat — 2.5% of zakatable wealth above Nisab:');
+  var url=location.href;
+  if(navigator.share){try{await navigator.share({title:'Zakat Calculator',text:text,url:url});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+  try{await navigator.clipboard.writeText(text+' '+url);toast('Link copied — share it anywhere');}
+  catch(e){toast('Copy this link: '+url);}
+});
+$('printBtn').addEventListener('click',function(){buildPrintTable();window.print();});
+$('donateBtn').addEventListener('click',function(){window.open('https://indiazakat.com/','_blank','noopener');});
+$('resetBtn').addEventListener('click',function(){
+  ALL_INPUTS.forEach(function(id){if(id!=='goldPrice'&&id!=='silverPrice')$(id).value='';});
+  state.goldEdited=false;state.silverEdited=false;
+  refreshPriceInputs();calc();toast('Cleared');
+});
+
+function fetchLive(){
+  var goldP=fetch('https://api.gold-api.com/price/XAU').then(function(r){return r.json();});
+  var silvP=fetch('https://api.gold-api.com/price/XAG').then(function(r){return r.json();});
+  var fxP=fetch('https://api.exchangerate-api.com/v4/latest/USD').then(function(r){return r.json();});
+  Promise.allSettled([goldP,silvP,fxP]).then(function(res){
+    var okG=res[0].status==='fulfilled'&&res[0].value&&isFinite(res[0].value.price);
+    var okS=res[1].status==='fulfilled'&&res[1].value&&isFinite(res[1].value.price);
+    var okF=res[2].status==='fulfilled'&&res[2].value&&res[2].value.rates;
+    if(okF){state.rates=res[2].value.rates;state.ratesOk=true;}
+    if(okG)state.goldUSDoz=res[0].value.price;
+    if(okS)state.silverUSDoz=res[1].value.price;
+    state.live=okG&&okS;
+    if(!state.ratesOk){state.currency='INR';$('currency').value='INR';$('currency').disabled=true;}
+    refreshPriceInputs();updatePriceNote();calc();
+  });
+}
+
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+refreshPriceInputs();updatePriceNote();calc();fetchLive();
+})();
+</script>
+</body>
+</html>
